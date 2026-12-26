@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest';
 
 describe('Xget Core Functionality', () => {
   describe('Basic Request Handling', () => {
-    it('should redirect root path to homepage', async () => {
+    it('should serve the URL converter at the root path', async () => {
       const response = await SELF.fetch('https://example.com/', { redirect: 'manual' });
-      expect(response.status).toBe(302);
-      expect(response.headers.get('Location')).toBe('https://github.com/xixu-me/Xget');
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Content-Type')).toContain('text/html');
+      expect(await response.text()).toContain('生成加速链接');
     });
 
     it('should redirect platform prefix without path to homepage', async () => {
