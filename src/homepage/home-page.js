@@ -106,11 +106,34 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 `;
 
 /**
+ * Create a short nonce for the homepage's inline style and script.
+ * @returns {string} Base64-encoded nonce.
+ */
+function createHomepageNonce() {
+  const bytes = new Uint8Array(16);
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  crypto.getRandomValues(bytes);
+  let encoded = '';
+  for (let index = 0; index < bytes.length; index += 3) {
+    const first = bytes[index];
+    const second = bytes[index + 1] || 0;
+    const third = bytes[index + 2] || 0;
+    const triple = (first << 16) | (second << 8) | third;
+    encoded += alphabet[(triple >> 18) & 63];
+    encoded += alphabet[(triple >> 12) & 63];
+    encoded += index + 1 < bytes.length ? alphabet[(triple >> 6) & 63] : '=';
+    encoded += index + 2 < bytes.length ? alphabet[triple & 63] : '=';
+  }
+  return encoded;
+}
+
+/**
  * Render the single-domain converter page.
  * @param {string} baseUrl Current Xget origin.
+ * @param {string} nonce CSP nonce for inline page assets.
  * @returns {string} Complete HTML document.
  */
-function renderHomepage(baseUrl) {
+function renderHomepage(baseUrl, nonce) {
   const routeData = JSON.stringify(SUPPORTED_ROUTES);
   const safeBaseUrl = JSON.stringify(baseUrl);
   return `<!doctype html>
@@ -121,7 +144,7 @@ function renderHomepage(baseUrl) {
   <meta name="theme-color" content="#f5f5f7">
   <meta name="description" content="Xget developer resource URL converter">
   <title>Xget · 让链接更顺</title>
-  <style>${PAGE_STYLES}</style>
+  <style nonce="${nonce}">${PAGE_STYLES}</style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -188,7 +211,7 @@ function renderHomepage(baseUrl) {
     <p>仅代理已列出的开发者资源平台。请遵守上游服务条款、版权要求和 API 使用限制。</p>
   </footer>
   <noscript><p class="noscript-note">需要启用 JavaScript 才能在浏览器本地生成加速链接。</p></noscript>
-  <script>
+  <script nonce="${nonce}">
     const BASE_URL = ${safeBaseUrl};
     const ROUTES = ${routeData};
     const form = document.getElementById('converter-form');
@@ -279,10 +302,15 @@ function renderHomepage(baseUrl) {
  * @returns {Response} The homepage response.
  */
 export function createHomepageResponse(baseUrl) {
+  const nonce = createHomepageNonce();
   const headers = new Headers({
     'Cache-Control': 'no-store',
     'Content-Type': 'text/html; charset=utf-8'
   });
   addSecurityHeaders(headers);
-  return new Response(renderHomepage(baseUrl), { status: 200, headers });
+  headers.set(
+    'Content-Security-Policy',
+    `default-src 'none'; img-src 'self'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; connect-src 'none'; base-uri 'none'; form-action 'none'`
+  );
+  return new Response(renderHomepage(baseUrl, nonce), { status: 200, headers });
 }

@@ -63,6 +63,8 @@ describe('homepage URL converter', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toContain('text/html');
     expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(response.headers.get('Content-Security-Policy')).toContain("style-src 'nonce-");
+    expect(response.headers.get('Content-Security-Policy')).toContain("script-src 'nonce-");
     expect(body).toContain('生成加速链接');
     expect(body).toContain('支持的入口');
     expect(response.headers.get('Location')).toBeNull();
