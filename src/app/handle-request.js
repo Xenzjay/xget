@@ -10,11 +10,7 @@
 
 import { handleDockerAuth } from '../protocols/docker.js';
 import { finalizeResponse } from '../response/finalize-response.js';
-import {
-  createHomepageRedirect,
-  normalizeEffectivePath,
-  resolveTarget
-} from '../routing/resolve-target.js';
+import { normalizeEffectivePath, resolveTarget } from '../routing/resolve-target.js';
 import { getDefaultCache, tryReadCachedResponse } from '../upstream/cache.js';
 import { resolveCachePolicy } from '../upstream/cache-policy.js';
 import { fetchUpstreamResponse } from '../upstream/fetch-upstream.js';
@@ -22,6 +18,7 @@ import { PerformanceMonitor, addPerformanceHeaders } from '../utils/performance.
 import { addCorsHeaders, addSecurityHeaders, createErrorResponse } from '../utils/security.js';
 import { getAllowedMethods, isProtocolRequest, validateRequest } from '../utils/validation.js';
 import { createRequestContext } from './request-context.js';
+import { createHomepageResponse } from '../homepage/home-page.js';
 
 /**
  * Main request handler with comprehensive caching, retry logic, and security measures.
@@ -69,9 +66,9 @@ export async function handleRequest(request, env, ctx) {
       addSecurityHeaders(headers);
       response = new Response('{}', { status: 200, headers });
     }
-    // Redirect root path or invalid platforms to GitHub repository
+    // Serve the single-domain URL converter while keeping protocol routes unchanged.
     else if (url.pathname === '/' || url.pathname === '') {
-      response = createHomepageRedirect();
+      response = createHomepageResponse(url.origin);
     } else {
       const validation = validateRequest(request, url, config, requestContext);
       if (!validation.valid) {
