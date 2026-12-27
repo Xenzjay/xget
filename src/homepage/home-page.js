@@ -34,7 +34,7 @@ main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 74px 0 76
 .hero { max-width: 880px; margin: 0 auto; text-align: center; }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--subtle); font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .eyebrow::before { width: 7px; height: 7px; border-radius: 50%; background: #34c759; content: ""; box-shadow: 0 0 0 5px rgba(52, 199, 89, .12); }
-h1 { max-width: 840px; margin: 18px auto 18px; font-size: clamp(3.1rem, 8vw, 6.7rem); font-weight: 700; letter-spacing: -.075em; line-height: .98; text-wrap: balance; }
+h1 { max-width: 780px; margin: 18px auto 18px; font-size: clamp(2.6rem, 5.4vw, 4.8rem); font-weight: 700; letter-spacing: -.065em; line-height: 1.02; text-wrap: balance; }
 .hero-title-accent { color: #007aff; }
 .lead { max-width: 650px; margin: 0 auto; color: var(--muted); font-size: clamp(1rem, 2vw, 1.2rem); line-height: 1.55; text-wrap: balance; }
 .privacy-note { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; color: var(--subtle); font-size: .82rem; }
@@ -88,7 +88,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .site-header, main, .site-footer { width: min(100% - 28px, 1120px); }
   .site-header { padding-top: 16px; }
   main { padding-top: 58px; }
-  h1 { font-size: clamp(2.9rem, 14vw, 4.6rem); }
+  h1 { font-size: clamp(2.6rem, 11vw, 4.2rem); }
   .converter-card { margin-top: 42px; border-radius: 22px; }
   .card-heading { flex-direction: column; gap: 10px; }
   .input-row { grid-template-columns: 1fr; }
