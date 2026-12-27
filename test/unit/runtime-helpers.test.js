@@ -46,6 +46,7 @@ describe('Runtime helper coverage', () => {
       )
     ).toBe(true);
     expect(shouldRewriteTextResponse('gh', '/gh/user/repo/file.txt', 'text/plain')).toBe(false);
+    expect(shouldRewriteTextResponse('gh', '/gh/user/repo', 'text/html')).toBe(true);
 
     expect(isFlatpakReferenceFilePath('/flathub/repo/demo.flatpakref')).toBe(true);
     expect(isFlatpakReferenceFilePath('/flathub/repo/summary')).toBe(false);
@@ -59,7 +60,14 @@ describe('Runtime helper coverage', () => {
       )
     ).toContain('https://example.com/flathub/repo/');
     expect(
-      rewriteTextResponse('gh', '/gh/user/repo/file.txt', 'unchanged', 'https://example.com')
-    ).toBe('unchanged');
+      rewriteTextResponse(
+        'gh',
+        '/gh/user/repo',
+        '<a href="/user/repo/tree/main">repo</a><a href="https://github.com/other/project">other</a><a href="/login">login</a>',
+        'https://example.com'
+      )
+    ).toBe(
+      '<a href="https://example.com/gh/user/repo/tree/main">repo</a><a href="https://example.com/gh/other/project">other</a><a href="/login">login</a>'
+    );
   });
 });

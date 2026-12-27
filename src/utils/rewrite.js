@@ -22,6 +22,7 @@
 
 const FLATHUB_REPO_BASE_URL_PATTERN = /https:\/\/(?:dl\.)?flathub\.org\/repo\//g;
 const FLATPAK_REFERENCE_FILE_PATTERN = /\.(flatpakrepo|flatpakref)$/i;
+const GITHUB_LINK_ATTRIBUTE_PATTERN = /(\b(?:href|action)\s*=\s*["'])([^"']+)(["'])/gi;
 
 /**
  * Checks whether a successful upstream response should be rewritten before returning it.
@@ -41,6 +42,10 @@ export function shouldRewriteTextResponse(platform, requestPath, contentType = '
 
   if (platform === 'flathub') {
     return FLATPAK_REFERENCE_FILE_PATTERN.test(requestPath);
+  }
+
+  if (platform === 'gh') {
+    return contentType.includes('text/html');
   }
 
   return false;
@@ -74,6 +79,32 @@ export function rewriteTextResponse(platform, requestPath, originalText, origin)
 
   if (platform === 'flathub' && isFlatpakReferenceFilePath(requestPath)) {
     return originalText.replace(FLATHUB_REPO_BASE_URL_PATTERN, `${origin}/flathub/repo/`);
+  }
+
+  if (platform === 'gh') {
+    const repositoryMatch = requestPath.match(/^\/gh\/([^/]+\/[^/]+)(?:\/|$)/);
+    if (!repositoryMatch) {
+      return originalText;
+    }
+
+    const repositoryPath = `/${repositoryMatch[1]}`;
+    return originalText.replace(GITHUB_LINK_ATTRIBUTE_PATTERN, (match, prefix, value, suffix) => {
+      let upstreamPath;
+      try {
+        if (/^https?:\/\/github\.com\//i.test(value)) {
+          const parsedUrl = new URL(value);
+          upstreamPath = `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
+        } else if (value.startsWith(`${repositoryPath}/`) || value === repositoryPath) {
+          upstreamPath = value;
+        } else {
+          return match;
+        }
+      } catch {
+        return match;
+      }
+
+      return `${prefix}${origin}/gh${upstreamPath}${suffix}`;
+    });
   }
 
   return originalText;

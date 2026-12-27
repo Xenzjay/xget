@@ -26,10 +26,11 @@ export const HOME_PAGE_URL = 'https://github.com/xixu-me/Xget';
 
 /**
  * Creates the canonical homepage redirect response.
+ * @param {string} [origin] Current Xget origin. Falls back to the legacy project URL when omitted.
  * @returns {Response} Redirect response to the Xget homepage.
  */
-export function createHomepageRedirect() {
-  return Response.redirect(HOME_PAGE_URL, 302);
+export function createHomepageRedirect(origin) {
+  return Response.redirect(origin ? `${origin}/` : HOME_PAGE_URL, 302);
 }
 
 /**
@@ -85,12 +86,12 @@ export function resolveTarget(url, effectivePath, platforms) {
     }) || effectivePath.split('/')[1];
 
   if (!platform || !platforms[platform]) {
-    return { response: createHomepageRedirect() };
+    return { response: createHomepageRedirect(url.origin) };
   }
 
   const platformPath = `/${platform.replace(/-/g, '/')}`;
   if (effectivePath === platformPath || effectivePath === `${platformPath}/`) {
-    return { response: createHomepageRedirect() };
+    return { response: createHomepageRedirect(url.origin) };
   }
 
   const transformedPath = transformPath(effectivePath, platform);

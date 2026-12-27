@@ -86,6 +86,27 @@ describe('Worker regression coverage', () => {
     expect(cacheDefault.put).not.toHaveBeenCalled();
   });
 
+  it('keeps GitHub repository navigation inside the Xget prefix', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        '<a href="/user/repo/tree/main">repo</a><a href="https://github.com/other/project">other</a>',
+        { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+      )
+    );
+
+    const response = await worker.fetch(
+      new Request('https://mirror.example/gh/user/repo'),
+      {},
+      executionContext
+    );
+
+    const body = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(body).toContain('https://mirror.example/gh/user/repo/tree/main');
+    expect(body).toContain('https://mirror.example/gh/other/project');
+  });
+
   it('forwards body and content type for configured non-protocol POST requests', async () => {
     /** @type {{ url: string, method: string | undefined, body: string | null, contentType: string | null, cf: unknown }} */
     let observed = {
@@ -160,9 +181,9 @@ describe('Worker regression coverage', () => {
     );
 
     expect(unknownPlatform.status).toBe(302);
-    expect(unknownPlatform.headers.get('Location')).toBe('https://github.com/xixu-me/Xget');
+    expect(unknownPlatform.headers.get('Location')).toBe('https://example.com/');
     expect(barePlatform.status).toBe(302);
-    expect(barePlatform.headers.get('Location')).toBe('https://github.com/xixu-me/Xget');
+    expect(barePlatform.headers.get('Location')).toBe('https://example.com/');
   });
 
   it('rejects Docker requests that do not use a /cr/ prefix', async () => {
